@@ -184,7 +184,8 @@
     if(items.length!==b.items.length){err.textContent='Product not set up yet. Check the handles at the top of this section.';err.style.display='block';return;}
     var withSub=items.slice();
     if(subOn && CIRCLE){ var s={id:CIRCLE,quantity:1}; if(CIRCLE_PLAN){s.selling_plan=CIRCLE_PLAN;} withSub.push(s); }
-    window.location.href='https://realifestation.com/cart/'+withSub.filter(function(i){return !i.selling_plan;}).map(function(i){return i.id+':1';}).join(',');
+    var CHECKOUT_URL = ''; /* cole aqui o link do seu checkout */
+    if(CHECKOUT_URL){ window.location.href=CHECKOUT_URL; } else { err.textContent='Checkout ainda não configurado.'; err.style.display='block'; }
   });
 })();
 
