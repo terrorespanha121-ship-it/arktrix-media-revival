@@ -27,7 +27,7 @@ const BODY_CLASSES = ["color-1", "animate--hover-vertical-lift", "h1-heading-fon
 function Index() {
   useEffect(() => {
     document.body.classList.add(...BODY_CLASSES);
-    document.body.dataset.buttonRadius = "0";
+    document.body.dataset["buttonRadius"] = "0";
     // Run the page's original interactive scripts (countdowns, gallery, bundles, FAQ).
     const el = document.createElement("script");
     el.textContent = pageScripts;
