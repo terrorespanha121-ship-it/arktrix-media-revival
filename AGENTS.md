@@ -28,3 +28,5 @@ use the editor.
   own key and store it in Secrets.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
+
+- The home page renders the cloned Realifestation storefront HTML from src/site/ (styles in public/site/theme.css, media via asset pointers in src/assets/site); edit content there rather than rebuilding it in JSX — keeps the clone pixel-faithful.

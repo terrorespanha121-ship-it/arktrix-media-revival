@@ -1,0 +1,216 @@
+
+(function(){
+  var root=document.getElementById('rfx-a'); if(!root) return;
+
+  function headerOffset(){
+    var h=document.querySelector('.shopify-section-header-sticky, sticky-header, header.site-header, .section-header');
+    if(!h) return 12;
+    var pos=getComputedStyle(h).position;
+    return (pos==='sticky'||pos==='fixed') ? h.getBoundingClientRect().height+10 : 12;
+  }
+  /* Scroll to the offer. Photos load while the page scrolls and push the offer down,
+     so the target is re-measured on every frame and corrected again after arrival. */
+  function goToBuy(){
+    var t=document.getElementById('rf-buy'); if(!t) return;
+    document.querySelectorAll('img[loading="lazy"]').forEach(function(i){i.loading='eager';});
+    var html=document.documentElement, oldSB=html.style.scrollBehavior;
+    html.style.scrollBehavior='auto';
+    var stopped=false, evs=['wheel','touchstart','keydown','mousedown'];
+    function stop(){stopped=true;done();}
+    function done(){evs.forEach(function(ev){window.removeEventListener(ev,stop);});html.style.scrollBehavior=oldSB;}
+    evs.forEach(function(ev){window.addEventListener(ev,stop,{passive:true});});
+    function target(){return Math.max(0,t.getBoundingClientRect().top+window.pageYOffset-headerOffset());}
+    var from=window.pageYOffset, start=null, dur=Math.min(1400,Math.max(600,Math.abs(target()-from)*0.35));
+    function step(now){
+      if(stopped) return;
+      if(start===null) start=now;
+      var p=Math.min(1,(now-start)/dur), e=p<.5?4*p*p*p:1-Math.pow(-2*p+2,3)/2;
+      window.scrollTo(0,from+(target()-from)*e);
+      if(p<1){requestAnimationFrame(step);} else {settle(0);}
+    }
+    function settle(n){
+      if(stopped) return;
+      var d=t.getBoundingClientRect().top-headerOffset();
+      if(Math.abs(d)>2) window.scrollTo(0,window.pageYOffset+d);
+      if(n<15){setTimeout(function(){settle(n+1);},100);} else {done();}
+    }
+    requestAnimationFrame(step);
+  }
+  root.querySelectorAll('.rf-go').forEach(function(a){
+    a.addEventListener('click',function(e){e.preventDefault();goToBuy();});
+  });
+  window.rfGoToBuy=goToBuy;
+  root.querySelectorAll('video').forEach(function(v){v.muted=true;v.setAttribute('muted','');var p=v.play();if(p&&p.catch){p.catch(function(){});}});
+
+  var cH=root.querySelector('[data-h]'), cM=root.querySelector('[data-m]'), cS=root.querySelector('[data-s]');
+  function pad(n){return String(n).padStart(2,'0');}
+  function tick(){
+    var n=new Date(), m=new Date(n); m.setHours(24,0,0,0);
+    var s=Math.max(0,Math.floor((m-n)/1000));
+    cH.firstChild.nodeValue=pad(Math.floor(s/3600)); cM.firstChild.nodeValue=pad(Math.floor(s%3600/60)); cS.firstChild.nodeValue=pad(s%60);
+  }
+  if(cH){tick(); setInterval(tick,1000);}
+})();
+
+;
+
+(function(){
+  var root=document.getElementById('rfx-b'); if(!root) return;
+
+  function headerOffset(){
+    var h=document.querySelector('.shopify-section-header-sticky, sticky-header, header.site-header, .section-header');
+    if(!h) return 12;
+    var pos=getComputedStyle(h).position;
+    return (pos==='sticky'||pos==='fixed') ? h.getBoundingClientRect().height+10 : 12;
+  }
+  root.querySelectorAll('.rf-go').forEach(function(a){
+    a.addEventListener('click',function(e){
+      e.preventDefault();
+      var t=document.getElementById('rf-buy'); if(!t) return;
+      var y=t.getBoundingClientRect().top+window.pageYOffset-headerOffset();
+      window.scrollTo({top:y,behavior:'smooth'});
+    });
+  });
+  root.querySelectorAll('video').forEach(function(v){v.muted=true;v.setAttribute('muted','');var p=v.play();if(p&&p.catch){p.catch(function(){});}});
+})();
+
+;
+
+(function(){
+  /* ===== EDIT PRICES HERE (display only) ===== */
+  var BOOK     = 49202436538553;
+  var SET2     = 50496825262265;
+  var SET3     = 50496827490489;
+  var ANGEL    = 50496623706297;
+  var SIGNS    = 50496624656569;
+  var HIDDEN   = 50496624722105;
+  var WORKBOOK = 67828576518329;
+  var ALMANAC  = 67654593609913;
+  var CIRCLE   = 67626487873721;
+  var CIRCLE_PLAN = 5886050489;
+
+  var BUNDLES = [
+    { name:'Buy 1 Book',            now:39, was:146, items:[BOOK, ANGEL, SIGNS, HIDDEN] },
+    { name:"The Manifester's Set",  now:79, was:234, items:[SET2, ANGEL, SIGNS, HIDDEN, WORKBOOK] },
+    { name:'The Ancestral Library', now:99, was:322, items:[SET3, ANGEL, SIGNS, HIDDEN, WORKBOOK, ALMANAC] }
+  ];
+  var DEFAULT_BUNDLE = 1;           /* which bundle is pre-selected (0, 1 or 2) */
+  var SUB_CHECKED = true;           /* masterclass box checked by default */
+  var GO_TO = '/checkout';          /* '/checkout' or '/cart' after adding */
+  /* ============================================ */
+
+  var root=document.getElementById('rfx-c'); if(!root) return;
+  function money(n){return '$'+(Math.round(n*100)/100).toFixed(n%1?2:0);}
+  function pad(n){return String(n).padStart(2,'0');}
+
+  /* countdown to midnight (resets daily) */
+  var tEl=root.querySelector('#rfxTimer');
+  function tick(){
+    var n=new Date(), m=new Date(n); m.setHours(24,0,0,0);
+    var s=Math.max(0,Math.floor((m-n)/1000));
+    tEl.textContent=pad(Math.floor(s/3600))+':'+pad(Math.floor(s%3600/60))+':'+pad(s%60);
+  }
+  tick(); setInterval(tick,1000);
+
+  /* gallery */
+  var track=root.querySelector('#rfxTrack'), slides=track.children, dotsEl=root.querySelector('#rfxDots'), thumbsEl=root.querySelector('#rfxThumbs');
+  for(var i=0;i<slides.length;i++){
+    var d=document.createElement('span'); d.className='ps-dot'; dotsEl.appendChild(d);
+    var t=document.createElement('button'); t.type='button'; t.className='ps-thumb';
+    t.innerHTML='<img src="'+slides[i].querySelector('img').getAttribute('src').replace('width=1100','width=160')+'" alt="" loading="lazy">';
+    (function(n){t.addEventListener('click',function(){go(n);});})(i);
+    thumbsEl.appendChild(t);
+  }
+  function cur(){return Math.round(track.scrollLeft/track.clientWidth);}
+  function go(n){n=(n+slides.length)%slides.length; track.scrollTo({left:n*track.clientWidth,behavior:'smooth'});}
+  function mark(){var c=cur(); [].forEach.call(dotsEl.children,function(e,i){e.classList.toggle('on',i===c);}); [].forEach.call(thumbsEl.children,function(e,i){e.classList.toggle('on',i===c);});}
+  track.addEventListener('scroll',function(){window.requestAnimationFrame(mark);});
+  root.querySelector('.ps-prev').addEventListener('click',function(){go(cur()-1);});
+  root.querySelector('.ps-next').addEventListener('click',function(){go(cur()+1);});
+  mark();
+
+  /* subscription checkbox */
+  var subEl=root.querySelector('#rfxSub'), subIn=subEl.querySelector('input'), subOn=SUB_CHECKED;
+  function setSub(v){subOn=v; subIn.checked=v; subEl.classList.toggle('on',v); updateSub();}
+  subEl.addEventListener('click',function(e){e.preventDefault(); setSub(!subOn);});
+
+  /* bundles + gifts */
+  var cards=root.querySelectorAll('.bund'), sel=DEFAULT_BUNDLE;
+  cards.forEach(function(c,i){
+    var b=BUNDLES[i];
+    c.querySelector('[data-now]').textContent=money(b.now);
+    c.querySelector('[data-was]').textContent=money(b.was);
+    c.querySelector('[data-sv]').textContent='SAVE '+money(b.was-b.now);
+    c.addEventListener('click',function(){pick(i);});
+  });
+  var guItems=root.querySelectorAll('.gu-item'), guCount=root.querySelector('#rfxGuCount'), guFoot=root.querySelector('#rfxGuFoot');
+  var GU_FOOT=[
+    '🎁 Add <b>1 more book</b> to unlock the <b>FREE 2027 Manifesting Workbook</b>',
+    '🎁 Add <b>1 more book</b> to unlock <b>The Almanac</b> + <b>FREE shipping</b>',
+    '🎉 <b>All 5 gifts unlocked</b> + FREE shipping'
+  ];
+  function gifts(i,first){
+    var n=0;
+    guItems.forEach(function(g){
+      var on=(i+1)>=Number(g.getAttribute('data-at')), was=g.classList.contains('on');
+      g.classList.toggle('on',on); if(on) n++;
+      if(on&&!was&&!first){g.classList.remove('pop');void g.offsetWidth;g.classList.add('pop');}
+    });
+    guCount.textContent=n+' of 5 unlocked';
+    guFoot.innerHTML=GU_FOOT[i];
+  }
+  function updateSub(){
+    var b=BUNDLES[sel];
+    
+  }
+  function pick(i,first){
+    sel=i; gifts(i,first);
+    cards.forEach(function(c,n){c.classList.toggle('on',n===i); c.querySelector('input').checked=(n===i);});
+    if(!first){root.querySelector('#rfxNow').textContent=money(BUNDLES[i].now);
+    root.querySelector('#rfxWas').textContent=money(BUNDLES[i].was);}
+    updateSub();
+  }
+  pick(DEFAULT_BUNDLE,true);
+  setSub(SUB_CHECKED);
+
+  /* add to cart */
+  var btn=root.querySelector('#rfxBuy'), err=root.querySelector('#rfxErr');
+  function addItems(items){
+    return fetch('/cart/add.js',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({items:items})});
+  }
+  btn.addEventListener('click',function(){
+    var b=BUNDLES[sel];
+    var items=b.items.filter(function(id){return !!id;}).map(function(id){return {id:id,quantity:1,properties:{'_bundle':b.name}};});
+    if(items.length!==b.items.length){err.textContent='Product not set up yet. Check the handles at the top of this section.';err.style.display='block';return;}
+    var withSub=items.slice();
+    if(subOn && CIRCLE){ var s={id:CIRCLE,quantity:1}; if(CIRCLE_PLAN){s.selling_plan=CIRCLE_PLAN;} withSub.push(s); }
+    window.location.href='https://realifestation.com/cart/'+withSub.filter(function(i){return !i.selling_plan;}).map(function(i){return i.id+':1';}).join(',');
+  });
+})();
+
+;
+
+  function markHelpful(button) {
+    // Add clicked state
+    button.classList.add('clicked');
+
+    // Optional: Update text to show it was marked helpful
+    const helpfulText = button.querySelector('.helpful-text');
+    if (helpfulText) {
+      helpfulText.textContent = 'Helpful ✓';
+    }
+
+    // Disable the button to prevent multiple clicks
+    button.disabled = true;
+
+    // Here you could add AJAX call to save the helpful vote
+    // Example:
+    // const reviewId = button.dataset.reviewId;
+    // fetch('/mark-helpful', { method: 'POST', body: JSON.stringify({reviewId}) });
+  }
+
+  // Report button functionality disabled - button does nothing when clicked
+  function reportReview(button) {
+    // Function disabled - no action taken
+    return false;
+  }
