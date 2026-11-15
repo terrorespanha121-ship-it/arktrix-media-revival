@@ -1,3 +1,14 @@
+(function(){
+  /* Meta Pixel 2245443059724772 + UTM capture */
+  try{var q=new URLSearchParams(location.search),o=JSON.parse(localStorage.getItem('rfx_utm')||'{}'),ch=false;
+  ['utm_source','utm_medium','utm_campaign','utm_content','utm_term','utm_id','src','sck','fbclid'].forEach(function(k){var v=q.get(k); if(v){o[k]=v;ch=true;}});
+  if(ch) localStorage.setItem('rfx_utm',JSON.stringify(o));
+  var fc=q.get('fbclid'); if(fc && !/(?:^|; )_fbc=/.test(document.cookie)){document.cookie='_fbc=fb.1.'+Date.now()+'.'+fc+'; path=/; max-age=7776000; SameSite=Lax';}}catch(e){}
+  if(window.fbq) return;
+  !function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?n.callMethod.apply(n,arguments):n.queue.push(arguments)};if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';n.queue=[];t=b.createElement(e);t.async=!0;t.src=v;s=b.getElementsByTagName(e)[0];s.parentNode.insertBefore(t,s)}(window,document,'script','https://connect.facebook.net/en_US/fbevents.js');
+  fbq('init','2245443059724772'); fbq('track','PageView');
+})();
+;
 
 (function(){
   var root=document.getElementById('rfx-a'); if(!root) return;
@@ -90,9 +101,9 @@
   var CIRCLE_PLAN = 5886050489;
 
   var BUNDLES = [
-    { name:'Buy 1 Book',            now:39, was:146, items:[BOOK, ANGEL, SIGNS, HIDDEN] },
-    { name:"The Manifester's Set",  now:79, was:234, items:[SET2, ANGEL, SIGNS, HIDDEN, WORKBOOK] },
-    { name:'The Ancestral Library', now:99, was:322, items:[SET3, ANGEL, SIGNS, HIDDEN, WORKBOOK, ALMANAC] }
+    { url:'https://pay.timetoprosperity.com/checkout/checkout-1794749543846', name:'Buy 1 Book',            now:39, was:146, items:[BOOK, ANGEL, SIGNS, HIDDEN] },
+    { url:'https://pay.timetoprosperity.com/checkout/checkout-1794752887260', name:"The Manifester's Set",  now:79, was:234, items:[SET2, ANGEL, SIGNS, HIDDEN, WORKBOOK] },
+    { url:'https://pay.timetoprosperity.com/checkout/checkout-1794754489835', name:'The Ancestral Library', now:99, was:322, items:[SET3, ANGEL, SIGNS, HIDDEN, WORKBOOK, ALMANAC] }
   ];
   var DEFAULT_BUNDLE = 1;           /* which bundle is pre-selected (0, 1 or 2) */
   var SUB_CHECKED = true;           /* masterclass box checked by default */
@@ -184,8 +195,15 @@
     if(items.length!==b.items.length){err.textContent='Product not set up yet. Check the handles at the top of this section.';err.style.display='block';return;}
     var withSub=items.slice();
     if(subOn && CIRCLE){ var s={id:CIRCLE,quantity:1}; if(CIRCLE_PLAN){s.selling_plan=CIRCLE_PLAN;} withSub.push(s); }
-    var CHECKOUT_URL = ''; /* cole aqui o link do seu checkout */
-    if(CHECKOUT_URL){ window.location.href=CHECKOUT_URL; } else { err.textContent='Checkout ainda não configurado.'; err.style.display='block'; }
+    var u=new URL(b.url), q=new URLSearchParams(window.location.search), saved={};
+    try{saved=JSON.parse(localStorage.getItem('rfx_utm')||'{}');}catch(e){}
+    ['utm_source','utm_medium','utm_campaign','utm_content','utm_term','utm_id','src','sck','fbclid'].forEach(function(k){var v=q.get(k)||saved[k]; if(v) u.searchParams.set(k,v);});
+    function ck(n){var m=document.cookie.match(new RegExp('(?:^|; )'+n+'=([^;]*)')); return m?decodeURIComponent(m[1]):'';}
+    var fbp=ck('_fbp'), fbc=ck('_fbc'); if(fbp) u.searchParams.set('fbp',fbp); if(fbc) u.searchParams.set('fbc',fbc);
+    var eid='ic_'+Date.now()+'_'+Math.random().toString(36).slice(2,10);
+    u.searchParams.set('event_id',eid);
+    if(window.fbq){ window.fbq('track','InitiateCheckout',{value:b.now,currency:'USD',content_name:b.name,num_items:sel+1},{eventID:eid}); }
+    setTimeout(function(){ window.location.href=u.toString(); },300);
   });
 })();
 
