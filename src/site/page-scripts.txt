@@ -101,9 +101,9 @@
   var CIRCLE_PLAN = 5886050489;
 
   var BUNDLES = [
-    { url:'https://pay.timetoprosperity.com/checkout/checkout-1794749543846', name:'Buy 1 Book',            now:39, was:146, items:[BOOK, ANGEL, SIGNS, HIDDEN] },
-    { url:'https://pay.timetoprosperity.com/checkout/checkout-1794752887260', name:"The Manifester's Set",  now:79, was:234, items:[SET2, ANGEL, SIGNS, HIDDEN, WORKBOOK] },
-    { url:'https://pay.timetoprosperity.com/checkout/checkout-1794754489835', name:'The Ancestral Library', now:99, was:322, items:[SET3, ANGEL, SIGNS, HIDDEN, WORKBOOK, ALMANAC] }
+    { url:'https://pay.hotmart.com/F108493992L?checkoutMode=10', name:'Buy 1 Book',            now:39, was:146, items:[BOOK, ANGEL, SIGNS, HIDDEN] },
+    { url:'https://pay.hotmart.com/S108548237J?checkoutMode=10', name:"The Manifester's Set",  now:79, was:234, items:[SET2, ANGEL, SIGNS, HIDDEN, WORKBOOK] },
+    { url:'https://pay.hotmart.com/F108548530Q?checkoutMode=10', name:'The Ancestral Library', now:99, was:322, items:[SET3, ANGEL, SIGNS, HIDDEN, WORKBOOK, ALMANAC] }
   ];
   var DEFAULT_BUNDLE = 1;           /* which bundle is pre-selected (0, 1 or 2) */
   var SUB_CHECKED = true;           /* masterclass box checked by default */
