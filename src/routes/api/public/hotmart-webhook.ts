@@ -55,7 +55,7 @@ export const Route = createFileRoute("/api/public/hotmart-webhook")({
         // xcod carries "fbp|fbc|utm_source|utm_medium|utm_campaign|utm_content|utm_term" from the landing page
         const x = String(origin.xcod || "").split("|");
         const [fbp, fbc, us, um, uc, uco, ut] = x.map((s) => (s ? decodeURIComponent(s) : ""));
-        const isTest = !!body?.data?.purchase?.is_test || /test/i.test(String(body?.version ?? "")) && false;
+        const isTest = false;
 
         const results: Record<string, unknown> = {};
 
@@ -87,7 +87,7 @@ export const Route = createFileRoute("/api/public/hotmart-webhook")({
               isTest,
             }),
           });
-          results.utmify = r.status;
+          results['utmify'] = r.status;
           if (!r.ok) console.error("utmify", r.status, await r.text());
         }
 
@@ -105,8 +105,8 @@ export const Route = createFileRoute("/api/public/hotmart-webhook")({
             country: [await sha256(buyer.address?.country_iso)].filter(Boolean),
             external_id: [await sha256(buyer.email)].filter(Boolean),
           };
-          if (fbp) ud.fbp = fbp;
-          if (fbc) ud.fbc = fbc;
+          if (fbp) ud['fbp'] = fbp;
+          if (fbc) ud['fbc'] = fbc;
           const r = await fetch(`https://graph.facebook.com/v21.0/${PIXEL_ID}/events?access_token=${encodeURIComponent(capi)}`, {
             method: "POST",
             headers: { "Content-Type": "application/json" },
@@ -122,7 +122,7 @@ export const Route = createFileRoute("/api/public/hotmart-webhook")({
               }],
             }),
           });
-          results.meta = r.status;
+          results['meta'] = r.status;
           if (!r.ok) console.error("meta capi", r.status, await r.text());
         }
 
