@@ -1,4 +1,11 @@
 (function(){
+  /* Utmify UTM script (oficial) */
+  if(document.querySelector('script[src*="cdn.utmify.com.br/scripts/utms"]')) return;
+  var s=document.createElement('script');s.src='https://cdn.utmify.com.br/scripts/utms/latest.js';
+  s.async=true;s.defer=true;s.setAttribute('data-utmify-prevent-subids','');
+  (document.head||document.documentElement).appendChild(s);
+})();
+(function(){
   /* Meta Pixel 2245443059724772 + UTM capture */
   try{var q=new URLSearchParams(location.search),o=JSON.parse(localStorage.getItem('rfx_utm')||'{}'),ch=false;
   ['utm_source','utm_medium','utm_campaign','utm_content','utm_term','utm_id','src','sck','fbclid'].forEach(function(k){var v=q.get(k); if(v){o[k]=v;ch=true;}});
