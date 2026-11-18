@@ -30,3 +30,5 @@ use the editor.
 <!-- LOVABLE:END -->
 
 - The home page renders the cloned Realifestation storefront HTML from src/site/ (styles in public/site/theme.css, media via asset pointers in src/assets/site); edit content there rather than rebuilding it in JSX — keeps the clone pixel-faithful.
+- Landing page bundles link to neutral /go/$slug server redirects (src/routes/go/$slug.ts) which hold the real checkout URLs and forward query params — keeps checkout URLs out of page source and strips the referrer.
+- Members app lives at /vault (no login; plan tier via ?plan=starter|manifester|library, remembered in localStorage); PDFs are served from public/downloads.

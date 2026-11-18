@@ -153,3 +153,27 @@
     color: var(--color-foreground);
   }
 }
+
+/* The Coven Vault (members app) — dark mystic theme scoped to .vault */
+.vault {
+  --background: oklch(0.16 0.03 290);
+  --foreground: oklch(0.93 0.02 85);
+  --card: oklch(0.21 0.035 290);
+  --card-foreground: oklch(0.93 0.02 85);
+  --popover: oklch(0.21 0.035 290);
+  --popover-foreground: oklch(0.93 0.02 85);
+  --primary: oklch(0.78 0.12 80);
+  --primary-foreground: oklch(0.18 0.03 290);
+  --secondary: oklch(0.27 0.04 290);
+  --secondary-foreground: oklch(0.93 0.02 85);
+  --muted: oklch(0.25 0.035 290);
+  --muted-foreground: oklch(0.7 0.03 85);
+  --accent: oklch(0.3 0.06 300);
+  --accent-foreground: oklch(0.93 0.02 85);
+  --border: oklch(0.78 0.12 80 / 18%);
+  --input: oklch(0.78 0.12 80 / 25%);
+  --ring: oklch(0.78 0.12 80);
+  font-family: "Cormorant Garamond", Georgia, serif;
+  background-image: radial-gradient(ellipse at top, oklch(0.26 0.06 295), transparent 60%);
+}
+.vault .font-display { font-family: "Cinzel", Georgia, serif; letter-spacing: 0.04em; }

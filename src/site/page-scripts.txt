@@ -108,9 +108,9 @@
   var CIRCLE_PLAN = 5886050489;
 
   var BUNDLES = [
-    { url:'https://pay.hotmart.com/F108493992L?checkoutMode=10', name:'Buy 1 Book',            now:39, was:146, items:[BOOK, ANGEL, SIGNS, HIDDEN] },
-    { url:'https://pay.hotmart.com/S108548237J?checkoutMode=10', name:"The Manifester's Set",  now:79, was:234, items:[SET2, ANGEL, SIGNS, HIDDEN, WORKBOOK] },
-    { url:'https://pay.hotmart.com/F108548530Q?checkoutMode=10', name:'The Ancestral Library', now:99, was:322, items:[SET3, ANGEL, SIGNS, HIDDEN, WORKBOOK, ALMANAC] }
+    { url:'/go/starter', name:'Buy 1 Book',            now:39, was:146, items:[BOOK, ANGEL, SIGNS, HIDDEN] },
+    { url:'/go/manifester', name:"The Manifester's Set",  now:79, was:234, items:[SET2, ANGEL, SIGNS, HIDDEN, WORKBOOK] },
+    { url:'/go/library', name:'The Ancestral Library', now:99, was:322, items:[SET3, ANGEL, SIGNS, HIDDEN, WORKBOOK, ALMANAC] }
   ];
   var DEFAULT_BUNDLE = 1;           /* which bundle is pre-selected (0, 1 or 2) */
   var SUB_CHECKED = true;           /* Coven Vault box checked by default */
@@ -202,7 +202,7 @@
     if(items.length!==b.items.length){err.textContent='Product not set up yet. Check the handles at the top of this section.';err.style.display='block';return;}
     var withSub=items.slice();
     if(subOn && CIRCLE){ var s={id:CIRCLE,quantity:1}; if(CIRCLE_PLAN){s.selling_plan=CIRCLE_PLAN;} withSub.push(s); }
-    var u=new URL(b.url), q=new URLSearchParams(window.location.search), saved={};
+    var u=new URL(b.url, location.origin), q=new URLSearchParams(window.location.search), saved={};
     try{saved=JSON.parse(localStorage.getItem('rfx_utm')||'{}');}catch(e){}
     ['utm_source','utm_medium','utm_campaign','utm_content','utm_term','utm_id','src','sck','fbclid'].forEach(function(k){var v=q.get(k)||saved[k]; if(v) u.searchParams.set(k,v);});
     function ck(n){var m=document.cookie.match(new RegExp('(?:^|; )'+n+'=([^;]*)')); return m?decodeURIComponent(m[1]):'';}
