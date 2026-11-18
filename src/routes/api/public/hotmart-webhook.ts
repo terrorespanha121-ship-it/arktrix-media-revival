@@ -126,6 +126,16 @@ export const Route = createFileRoute("/api/public/hotmart-webhook")({
           if (!r.ok) console.error("meta capi", r.status, await r.text());
         }
 
+        // Delivery email (Brevo) — only on the approval event so each buyer gets exactly one email
+        if (event === "PURCHASE_APPROVED" && buyer.email) {
+          const { planFor, sendDeliveryEmail } = await import("@/lib/purchase-email.server");
+          const plan = planFor(String(product.name || ""), price);
+          if (plan) {
+            try { results['email'] = await sendDeliveryEmail({ email: buyer.email, name: buyer.name || "", plan, tx }); }
+            catch (e) { console.error("brevo", e); results['email'] = "failed"; }
+          } else results['email'] = "skipped_unknown_product";
+        }
+
         return Response.json({ ok: true, event, results });
       },
     },
