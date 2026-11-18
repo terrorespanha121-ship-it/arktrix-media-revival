@@ -199,9 +199,10 @@
     try{saved=JSON.parse(localStorage.getItem('rfx_utm')||'{}');}catch(e){}
     ['utm_source','utm_medium','utm_campaign','utm_content','utm_term','utm_id','src','sck','fbclid'].forEach(function(k){var v=q.get(k)||saved[k]; if(v) u.searchParams.set(k,v);});
     function ck(n){var m=document.cookie.match(new RegExp('(?:^|; )'+n+'=([^;]*)')); return m?decodeURIComponent(m[1]):'';}
-    var fbp=ck('_fbp'), fbc=ck('_fbc'); if(fbp) u.searchParams.set('fbp',fbp); if(fbc) u.searchParams.set('fbc',fbc);
+    var fbp=ck('_fbp'), fbc=ck('_fbc');
+    function g(k){return encodeURIComponent(q.get(k)||saved[k]||'');}
+    u.searchParams.set('xcod',[encodeURIComponent(fbp),encodeURIComponent(fbc),g('utm_source'),g('utm_medium'),g('utm_campaign'),g('utm_content'),g('utm_term')].join('|'));
     var eid='ic_'+Date.now()+'_'+Math.random().toString(36).slice(2,10);
-    u.searchParams.set('event_id',eid);
     if(window.fbq){ window.fbq('track','InitiateCheckout',{value:b.now,currency:'USD',content_name:b.name,num_items:sel+1},{eventID:eid}); }
     setTimeout(function(){ window.location.href=u.toString(); },300);
   });
