@@ -61,7 +61,7 @@ function Vault() {
       </div>
       <nav className="fixed inset-x-0 bottom-0 border-t border-border bg-card/95 backdrop-blur">
         <div className="mx-auto grid max-w-2xl grid-cols-4">
-          {([["today", "🌙", "Today"], ["rituals", "🕯️", "Rituals"], ["library", "📖", "Library"], ["journal", "✍️", "Journal"]] as const).map(([k, i, l]) => (
+          {([["today", "🌙", "Tonight"], ["rituals", "🕯️", "Rituals"], ["library", "📖", "My Books"], ["journal", "✍️", "Journal"]] as const).map(([k, i, l]) => (
             <button key={k} onClick={() => { setTab(k); setOpen(null); window.scrollTo(0, 0); }}
               className={`flex flex-col items-center py-3 text-sm ${tab === k ? "text-primary" : "text-muted-foreground"}`}>
               <span className="text-xl">{i}</span>{l}
@@ -99,8 +99,15 @@ function Today({ onOpen }: { onOpen: (r: Ritual) => void }) {
           </div>
         ))}
       </div>
-      <h3 className="font-display text-xl text-primary">Recommended tonight</h3>
-      {picks.map((r) => <RitualRow key={r.id} r={r} onOpen={onOpen} />)}
+      {picks[0] && (
+        <button onClick={() => onOpen(picks[0])} className="w-full rounded-xl bg-primary p-5 text-left text-primary-foreground shadow-lg">
+          <div className="text-sm uppercase tracking-widest opacity-80">Tonight's ritual · {picks[0].minutes} min</div>
+          <div className="font-display mt-1 text-2xl">{picks[0].title}</div>
+          <div className="mt-2 text-lg font-semibold">▶ Do it live with me</div>
+        </button>
+      )}
+      {picks.length > 1 && <h3 className="font-display text-xl text-primary">Also perfect tonight</h3>}
+      {picks.slice(1).map((r) => <RitualRow key={r.id} r={r} onOpen={onOpen} />)}
     </div>
   );
 }
@@ -108,8 +115,11 @@ function Today({ onOpen }: { onOpen: (r: Ritual) => void }) {
 function RitualRow({ r, onOpen }: { r: Ritual; onOpen: (r: Ritual) => void }) {
   return (
     <button onClick={() => onOpen(r)} className="w-full rounded-xl border border-border bg-card p-4 text-left transition hover:border-primary">
-      <div className="text-xs uppercase tracking-widest text-primary">{r.category} · {r.moon} moon · {r.minutes} min</div>
-      <div className="font-display mt-1 text-lg">{r.title}</div>
+      <div className="text-xs uppercase tracking-widest text-primary">{r.category} · {r.minutes} min</div>
+      <div className="flex items-center justify-between gap-3">
+        <div className="font-display mt-1 text-lg">{r.title}</div>
+        <span className="shrink-0 rounded-full bg-primary px-3 py-1 text-sm text-primary-foreground">▶ Live</span>
+      </div>
     </button>
   );
 }
@@ -130,47 +140,118 @@ function Rituals({ onOpen }: { onOpen: (r: Ritual) => void }) {
 }
 
 function RitualView({ r, onBack }: { r: Ritual; onBack: () => void }) {
+  const [live, setLive] = useState(false);
   const [have, setHave] = useState<boolean[]>(() => r.materials.map(() => false));
-  const [step, setStep] = useState(0);
-  const [left, setLeft] = useState<number | null>(null);
-  useEffect(() => {
-    if (left === null || left <= 0) return;
-    const t = setTimeout(() => setLeft(left - 1), 1000);
-    return () => clearTimeout(t);
-  }, [left]);
+  if (live) return <LiveRitual r={r} onExit={() => setLive(false)} onDone={onBack} />;
+  const ready = have.every(Boolean);
   return (
     <div className="space-y-5">
-      <button onClick={onBack} className="text-primary">← Back</button>
-      <div>
-        <div className="text-xs uppercase tracking-widest text-primary">{r.category} · {r.moon} moon</div>
-        <h2 className="font-display text-2xl">{r.title}</h2>
+      <button onClick={onBack} className="text-lg text-primary">← Back</button>
+      <div className="text-center">
+        <div className="text-sm uppercase tracking-widest text-primary">{r.category} · {r.minutes} minutes</div>
+        <h2 className="font-display mt-1 text-3xl">{r.title}</h2>
       </div>
       <Card>
-        <h3 className="font-display mb-2 text-primary">Gather your materials</h3>
+        <h3 className="font-display mb-1 text-xl text-primary">Step 1 — Gather your materials</h3>
+        <p className="mb-3 text-muted-foreground">Tap each item once you have it with you.</p>
         {r.materials.map((x, i) => (
-          <label key={x} className="flex items-center gap-3 py-1 text-lg">
-            <input type="checkbox" className="h-5 w-5 accent-primary" checked={have[i]} onChange={() => setHave(have.map((v, j) => j === i ? !v : v))} />
-            <span className={have[i] ? "line-through text-muted-foreground" : ""}>{x}</span>
-          </label>
+          <button key={x} onClick={() => setHave(have.map((v, j) => (j === i ? !v : v)))}
+            className={`mb-2 flex w-full items-center gap-3 rounded-lg border p-3 text-left text-lg ${have[i] ? "border-primary bg-primary/10" : "border-border"}`}>
+            <span className="text-2xl">{have[i] ? "✅" : "⬜"}</span>
+            <span className={have[i] ? "text-muted-foreground line-through" : ""}>{x}</span>
+          </button>
         ))}
       </Card>
-      <Card>
-        <h3 className="font-display mb-2 text-primary">Step {step + 1} of {r.steps.length}</h3>
-        <p className="min-h-16 text-xl">{r.steps[step]}</p>
-        <div className="mt-4 flex justify-between">
-          <button disabled={step === 0} onClick={() => setStep(step - 1)} className="rounded-md border border-border px-4 py-2 disabled:opacity-40">Previous</button>
-          <button disabled={step === r.steps.length - 1} onClick={() => setStep(step + 1)} className="rounded-md bg-primary px-4 py-2 text-primary-foreground disabled:opacity-40">Next step</button>
+      <button onClick={() => setLive(true)}
+        className="w-full rounded-xl bg-primary py-5 text-xl font-semibold text-primary-foreground shadow-lg">
+        ▶ Start ritual live
+      </button>
+      <p className="text-center text-sm text-muted-foreground">
+        {ready ? "You're ready. Turn your sound on." : "You can start anyway — a guiding voice will lead you step by step."}
+      </p>
+    </div>
+  );
+}
+
+function speak(text: string, enabled: boolean) {
+  if (typeof window === "undefined" || !("speechSynthesis" in window)) return;
+  window.speechSynthesis.cancel();
+  if (!enabled) return;
+  const u = new SpeechSynthesisUtterance(text);
+  u.rate = 0.85; u.pitch = 0.9; u.lang = "en-US";
+  window.speechSynthesis.speak(u);
+}
+
+function LiveRitual({ r, onExit, onDone }: { r: Ritual; onExit: () => void; onDone: () => void }) {
+  const stepSecs = Math.max(30, Math.round((r.minutes * 60) / (r.steps.length + 1)));
+  const scenes = [
+    { label: "Prepare", text: "Find a quiet place. Breathe in slowly... and breathe out. We begin " + r.title + ".", secs: 20, chant: false },
+    ...r.steps.map((s, i) => ({ label: `Step ${i + 1} of ${r.steps.length}`, text: s, secs: stepSecs, chant: false })),
+    { label: "Speak the words", text: r.words, secs: 30, chant: true },
+  ];
+  const [i, setI] = useState(0);
+  const [left, setLeft] = useState(scenes[0].secs);
+  const [paused, setPaused] = useState(false);
+  const [voice, setVoice] = useState(true);
+  const [done, setDone] = useState(false);
+  const scene = scenes[i];
+
+  useEffect(() => {
+    setLeft(scene.secs);
+    speak(scene.chant ? "Now say these words with me, three times. " + scene.text : scene.text, voice);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [i]);
+  useEffect(() => () => { if (typeof window !== "undefined") window.speechSynthesis?.cancel(); }, []);
+  useEffect(() => {
+    if (paused || done) return;
+    if (left <= 0) { if (i < scenes.length - 1) setI(i + 1); else { setDone(true); speak("Your ritual is complete. So it is.", voice); } return; }
+    const t = setTimeout(() => setLeft(left - 1), 1000);
+    return () => clearTimeout(t);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [left, paused, done]);
+
+  const total = scenes.length;
+  const pct = done ? 100 : ((i + (1 - left / scene.secs)) / total) * 100;
+  const mmss = `${Math.floor(left / 60)}:${String(left % 60).padStart(2, "0")}`;
+
+  if (done) return (
+    <div className="flex min-h-[70vh] flex-col items-center justify-center space-y-5 text-center">
+      <div className="text-7xl">✨</div>
+      <h2 className="font-display text-3xl text-primary">Ritual complete</h2>
+      <p className="text-lg text-muted-foreground">Write down how you feel in your Journal tonight.</p>
+      <button onClick={onDone} className="w-full rounded-xl bg-primary py-4 text-lg text-primary-foreground">Finish</button>
+    </div>
+  );
+
+  return (
+    <div className="flex min-h-[75vh] flex-col">
+      <div className="flex items-center justify-between">
+        <button onClick={() => { speak("", false); onExit(); }} className="text-lg text-primary">✕ Exit</button>
+        <span className="flex items-center gap-2 text-sm text-primary"><span className="h-2 w-2 animate-pulse rounded-full bg-destructive" />LIVE</span>
+        <button onClick={() => { const v = !voice; setVoice(v); speak(scene.text, v); }} className="text-lg">{voice ? "🔊" : "🔇"}</button>
+      </div>
+      <div className="mt-3 h-2 overflow-hidden rounded-full bg-muted">
+        <div className="h-full bg-primary transition-all duration-1000" style={{ width: `${pct}%` }} />
+      </div>
+      <div className="flex flex-1 flex-col items-center justify-center py-8 text-center">
+        <div className="relative mb-6 flex h-40 w-40 items-center justify-center">
+          <div className={`absolute inset-0 rounded-full bg-primary/20 ${paused ? "" : "animate-ping"}`} style={{ animationDuration: "4s" }} />
+          <div className="relative flex h-32 w-32 flex-col items-center justify-center rounded-full border-2 border-primary bg-card">
+            <span className="text-4xl">🕯️</span>
+            <span className="font-display text-2xl">{mmss}</span>
+          </div>
         </div>
-      </Card>
-      <Card className="text-center">
-        <h3 className="font-display text-primary">Speak the words</h3>
-        <p className="mt-2 text-xl italic">“{r.words}”</p>
-      </Card>
-      <Card className="text-center">
-        <h3 className="font-display text-primary">Focus timer</h3>
-        <p className="font-display my-2 text-4xl">{left === null ? `${r.minutes}:00` : `${Math.floor(left / 60)}:${String(left % 60).padStart(2, "0")}`}</p>
-        <button onClick={() => setLeft(r.minutes * 60)} className="rounded-md bg-primary px-5 py-2 text-primary-foreground">{left ? "Restart" : "Begin"}</button>
-      </Card>
+        <div className="text-sm uppercase tracking-widest text-primary">{scene.label}</div>
+        <p className={`font-display mt-3 text-2xl leading-snug ${scene.chant ? "italic text-primary" : ""}`}>
+          {scene.chant ? `“${scene.text}”` : scene.text}
+        </p>
+        {scene.chant && <p className="mt-2 text-muted-foreground">Repeat 3 times, slowly.</p>}
+      </div>
+      <div className="grid grid-cols-3 gap-3">
+        <button disabled={i === 0} onClick={() => setI(i - 1)} className="rounded-xl border border-border py-4 text-lg disabled:opacity-30">⏮</button>
+        <button onClick={() => { setPaused(!paused); if (!paused) speak("", false); }} className="rounded-xl bg-primary py-4 text-lg text-primary-foreground">{paused ? "▶ Resume" : "⏸ Pause"}</button>
+        <button onClick={() => (i < total - 1 ? setI(i + 1) : setLeft(0))} className="rounded-xl border border-border py-4 text-lg">⏭</button>
+      </div>
     </div>
   );
 }
