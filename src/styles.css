@@ -177,3 +177,15 @@
   background-image: radial-gradient(ellipse at top, oklch(0.26 0.06 295), transparent 60%);
 }
 .vault .font-display { font-family: "Cinzel", Georgia, serif; letter-spacing: 0.04em; }
+
+/* Vault mystical effects */
+.oracle-back { background: repeating-linear-gradient(45deg, var(--card), var(--card) 6px, var(--muted) 6px, var(--muted) 12px); color: var(--primary); }
+.oracle-reveal { animation: oracle-in .8s ease-out; }
+@keyframes oracle-in { from { opacity: 0; transform: rotateY(90deg) scale(.9); } to { opacity: 1; transform: none; } }
+.candle-flame { width: 18px; height: 40px; margin: 0 auto; border-radius: 50% 50% 35% 35%; background: radial-gradient(ellipse at 50% 70%, #fff7d6, #ffc94a 45%, #ff7a1a 80%, transparent); filter: blur(.4px); animation: flicker 1.4s infinite alternate ease-in-out; transform-origin: bottom center; }
+.candle-glow { position: absolute; top: -10px; width: 140px; height: 140px; border-radius: 50%; background: radial-gradient(circle, rgba(255,190,80,.35), transparent 70%); pointer-events: none; animation: glow 2.5s infinite alternate; }
+@keyframes flicker { 0% { transform: scale(1,1) rotate(-2deg); } 50% { transform: scale(.92,1.08) rotate(2deg); } 100% { transform: scale(1.04,.95) rotate(-1deg); } }
+@keyframes glow { from { opacity: .6; } to { opacity: 1; } }
+.burn-paper { color: transparent; background: linear-gradient(to top, #ff7a1a, #3a1500); filter: blur(2px); opacity: 0; transform: translateY(-20px) scale(.95); }
+.ember { position: absolute; bottom: 0; width: 6px; height: 6px; border-radius: 50%; background: #ffc94a; box-shadow: 0 0 8px #ff7a1a; animation: ember 1.6s ease-out forwards; }
+@keyframes ember { to { transform: translateY(-120px) translateX(10px); opacity: 0; } }

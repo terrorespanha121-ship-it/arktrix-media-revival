@@ -1,6 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useEffect, useMemo, useState, type ReactNode } from "react";
 import { RITUALS, LIBRARY, moonInfo, type Ritual } from "@/lib/vault-data";
+import { DailyOracle, FrequencyPlayer, Prelude, BurnIntention, useSound, playSound, stopSound } from "@/components/vault/extras";
 
 const TITLE = "The Coven Vault – Your Realifestation Members App";
 const DESC = "Your private vault: interactive rituals, live moon calendar, your grimoires and a manifestation journal.";
@@ -52,7 +53,7 @@ function Vault() {
         </header>
         {open ? <RitualView r={open} onBack={() => setOpen(null)} /> : (
           <>
-            {tab === "today" && <Today onOpen={setOpen} />}
+            {tab === "today" && <Today onOpen={(x) => { setOpen(x); window.scrollTo(0, 0); }} />}
             {tab === "rituals" && <Rituals onOpen={setOpen} />}
             {tab === "library" && <Library tier={tier} />}
             {tab === "journal" && <Journal />}
@@ -91,6 +92,7 @@ function Today({ onOpen }: { onOpen: (r: Ritual) => void }) {
         {m && <p className="text-muted-foreground">{m.illum}% illuminated · day {Math.floor(m.age) + 1} of the cycle</p>}
         {m && <p className="mt-3 text-lg">{m.advice}</p>}
       </Card>
+      <DailyOracle onRitual={(id) => { const x = RITUALS.find((y) => y.id === id); if (x) onOpen(x); }} />
       <div className="grid grid-cols-7 gap-1 text-center">
         {week.map(({ d, m }) => (
           <div key={d.toISOString()} className="rounded-lg border border-border bg-card py-2">
@@ -108,6 +110,7 @@ function Today({ onOpen }: { onOpen: (r: Ritual) => void }) {
       )}
       {picks.length > 1 && <h3 className="font-display text-xl text-primary">Also perfect tonight</h3>}
       {picks.slice(1).map((r) => <RitualRow key={r.id} r={r} onOpen={onOpen} />)}
+      <FrequencyPlayer />
     </div>
   );
 }
@@ -141,7 +144,9 @@ function Rituals({ onOpen }: { onOpen: (r: Ritual) => void }) {
 
 function RitualView({ r, onBack }: { r: Ritual; onBack: () => void }) {
   const [live, setLive] = useState(false);
+  const [prelude, setPrelude] = useState(false);
   const [have, setHave] = useState<boolean[]>(() => r.materials.map(() => false));
+  if (prelude) return <Prelude onReady={() => { setPrelude(false); setLive(true); }} />;
   if (live) return <LiveRitual r={r} onExit={() => setLive(false)} onDone={onBack} />;
   const ready = have.every(Boolean);
   return (
@@ -162,7 +167,7 @@ function RitualView({ r, onBack }: { r: Ritual; onBack: () => void }) {
           </button>
         ))}
       </Card>
-      <button onClick={() => setLive(true)}
+      <button onClick={() => setPrelude(true)}
         className="w-full rounded-xl bg-primary py-5 text-xl font-semibold text-primary-foreground shadow-lg">
         ▶ Start ritual live
       </button>
@@ -195,6 +200,7 @@ function LiveRitual({ r, onExit, onDone }: { r: Ritual; onExit: () => void; onDo
   const [voice, setVoice] = useState(true);
   const [done, setDone] = useState(false);
   const scene = scenes[i] ?? scenes[0]!;
+  const hz = useSound();
 
   useEffect(() => {
     setLeft(scene.secs);
@@ -218,16 +224,18 @@ function LiveRitual({ r, onExit, onDone }: { r: Ritual; onExit: () => void; onDo
     <div className="flex min-h-[70vh] flex-col items-center justify-center space-y-5 text-center">
       <div className="text-7xl">✨</div>
       <h2 className="font-display text-3xl text-primary">Ritual complete</h2>
-      <p className="text-lg text-muted-foreground">Write down how you feel in your Journal tonight.</p>
-      <button onClick={onDone} className="w-full rounded-xl bg-primary py-4 text-lg text-primary-foreground">Finish</button>
+      <p className="text-lg text-muted-foreground">Seal it now, then write how you feel in your Journal.</p>
+      <BurnIntention />
+      <button onClick={() => { stopSound(); onDone(); }} className="w-full rounded-xl bg-primary py-4 text-lg text-primary-foreground">Finish</button>
     </div>
   );
 
   return (
     <div className="flex min-h-[75vh] flex-col">
       <div className="flex items-center justify-between">
-        <button onClick={() => { speak("", false); onExit(); }} className="text-lg text-primary">✕ Exit</button>
+        <button onClick={() => { speak("", false); stopSound(); onExit(); }} className="text-lg text-primary">✕ Exit</button>
         <span className="flex items-center gap-2 text-sm text-primary"><span className="h-2 w-2 animate-pulse rounded-full bg-destructive" />LIVE</span>
+        <button onClick={() => (hz ? stopSound() : playSound(432))} className="rounded-full border border-border px-2 text-sm">{hz ? "🎶 On" : "🎶 Off"}</button>
         <button onClick={() => { const v = !voice; setVoice(v); speak(scene.text, v); }} className="text-lg">{voice ? "🔊" : "🔇"}</button>
       </div>
       <div className="mt-3 h-2 overflow-hidden rounded-full bg-muted">
