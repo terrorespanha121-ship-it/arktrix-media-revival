@@ -106,7 +106,7 @@
     { url:'https://pay.hotmart.com/F108548530Q?checkoutMode=10', name:'The Ancestral Library', now:99, was:322, items:[SET3, ANGEL, SIGNS, HIDDEN, WORKBOOK, ALMANAC] }
   ];
   var DEFAULT_BUNDLE = 1;           /* which bundle is pre-selected (0, 1 or 2) */
-  var SUB_CHECKED = true;           /* masterclass box checked by default */
+  var SUB_CHECKED = true;           /* Coven Vault box checked by default */
   var GO_TO = '/checkout';          /* '/checkout' or '/cart' after adding */
   /* ============================================ */
 
