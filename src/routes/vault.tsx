@@ -100,7 +100,7 @@ function Today({ onOpen }: { onOpen: (r: Ritual) => void }) {
         ))}
       </div>
       {picks[0] && (
-        <button onClick={() => onOpen(picks[0])} className="w-full rounded-xl bg-primary p-5 text-left text-primary-foreground shadow-lg">
+        <button onClick={() => onOpen(picks[0]!)} className="w-full rounded-xl bg-primary p-5 text-left text-primary-foreground shadow-lg">
           <div className="text-sm uppercase tracking-widest opacity-80">Tonight's ritual · {picks[0].minutes} min</div>
           <div className="font-display mt-1 text-2xl">{picks[0].title}</div>
           <div className="mt-2 text-lg font-semibold">▶ Do it live with me</div>
@@ -190,11 +190,11 @@ function LiveRitual({ r, onExit, onDone }: { r: Ritual; onExit: () => void; onDo
     { label: "Speak the words", text: r.words, secs: 30, chant: true },
   ];
   const [i, setI] = useState(0);
-  const [left, setLeft] = useState(scenes[0].secs);
+  const [left, setLeft] = useState(20);
   const [paused, setPaused] = useState(false);
   const [voice, setVoice] = useState(true);
   const [done, setDone] = useState(false);
-  const scene = scenes[i];
+  const scene = scenes[i] ?? scenes[0]!;
 
   useEffect(() => {
     setLeft(scene.secs);
