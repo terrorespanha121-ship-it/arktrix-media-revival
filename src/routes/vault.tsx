@@ -6,7 +6,7 @@ const TITLE = "The Coven Vault – Your Realifestation Members App";
 const DESC = "Your private vault: interactive rituals, live moon calendar, your grimoires and a manifestation journal.";
 
 export const Route = createFileRoute("/vault")({
-  validateSearch: (s: Record<string, unknown>): { plan?: string } => ({
+  validateSearch: (s: Record<string, unknown>): { plan?: string | undefined } => ({
     plan: typeof s["plan"] === "string" || typeof s["plan"] === "number" ? String(s["plan"]) : undefined,
   }),
   head: () => ({
